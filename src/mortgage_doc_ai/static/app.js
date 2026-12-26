@@ -11,6 +11,14 @@ const STATUS = {
 };
 let current = null;
 
+// The public demo is a set of plain files: the same screen with results saved in advance.
+const demo = document.documentElement.hasAttribute("data-demo");
+const urls = {
+  page: (id, doc, page) =>
+    demo ? `cases/${id}/${doc}-${page}.png` : `/api/cases/${id}/documents/${doc}/pages/${page}.png`,
+  excel: (id) => (demo ? `cases/${id}/report.xlsx` : `/api/cases/${id}/report.xlsx`),
+};
+
 // Document text is untrusted, so it only ever enters the page as textContent.
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -33,11 +41,11 @@ function say(text, isError = false) {
 async function run(url, body) {
   const buttons = document.querySelectorAll("#samples button");
   buttons.forEach((b) => (b.disabled = true));
-  $("files").disabled = true;
+  if (!demo) $("files").disabled = true;
   $("case").hidden = true;
   say("Reading the documents...");
   try {
-    const response = await fetch(url, { method: "POST", body });
+    const response = await fetch(url, { method: demo ? "GET" : "POST", body });
     const data = await response.json();
     if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The upload was not accepted.");
     say("");
@@ -46,8 +54,10 @@ async function run(url, body) {
     say(error.message, true);
   } finally {
     buttons.forEach((b) => (b.disabled = false));
-    $("files").disabled = false;
-    $("files").value = "";
+    if (!demo) {
+      $("files").disabled = false;
+      $("files").value = "";
+    }
   }
 }
 
@@ -66,7 +76,7 @@ function show(data) {
   $("metrics").replaceChildren(
     ...metrics.map(([k, v]) => el("div", {}, el("dt", { textContent: k }), el("dd", { textContent: v }))),
   );
-  $("download").href = `/api/cases/${data.id}/report.xlsx`;
+  $("download").href = urls.excel(data.id);
   $("checks").replaceChildren(
     ...r.checks.map((c) =>
       el("li", { className: c.level },
@@ -87,7 +97,13 @@ function documentCard(doc, index) {
       el("span", { textContent: words(field.name) }),
       el("span", { textContent: field.verified ? field.raw : `${field.raw} (not verified)` }));
     button.setAttribute("aria-pressed", "false");
-    button.addEventListener("click", () => evidence(button, doc, index, field));
+    button.addEventListener("click", (event) => {
+      evidence(button, doc, index, field);
+      // Only a real tap moves the screen, not the first value selected by the code.
+      if (event.isTrusted && matchMedia("(max-width: 860px)").matches) {
+        $("viewer").scrollIntoView({ behavior: "smooth" });
+      }
+    });
     card.append(button);
   }
   return card;
@@ -99,7 +115,7 @@ function evidence(button, doc, index, field) {
   const page = Math.min(Math.max(field.page, 1), doc.page_count);
   $("caption").textContent = `${words(field.name)}: ${field.problem ?? "found"} ${doc.filename}, page ${page}`
     .replace("found ", "found in ");
-  $("image").src = `/api/cases/${current.id}/documents/${index}/pages/${page}.png`;
+  $("image").src = urls.page(current.id, index, page);
   $("image").alt = `Page ${page} of ${doc.filename}`;
   $("mark").hidden = !field.box;
   if (field.box) {
@@ -110,9 +126,6 @@ function evidence(button, doc, index, field) {
       width: size(x1 - x0 + 0.012), height: size(y1 - y0 + 0.008),
     });
   }
-  if (matchMedia("(max-width: 860px)").matches && document.activeElement === button) {
-    $("viewer").scrollIntoView({ behavior: "smooth" });
-  }
 }
 
 function upload(files) {
@@ -122,16 +135,23 @@ function upload(files) {
   run("/api/cases", body);
 }
 
-$("files").addEventListener("change", (e) => upload(e.target.files));
-for (const type of ["dragover", "dragleave", "drop"]) {
-  $("drop").addEventListener(type, (e) => {
-    e.preventDefault();
-    $("drop").classList.toggle("over", type === "dragover");
-    if (type === "drop") upload(e.dataTransfer.files);
+document.querySelectorAll("[data-sample]").forEach((b) =>
+  b.addEventListener("click", () =>
+    run(demo ? `cases/${b.dataset.sample}/case.json` : `/api/samples/${b.dataset.sample}`)));
+
+if (demo) {
+  $("engine").textContent = "Demo with fictional data";
+  run("cases/needs-attention/case.json");
+} else {
+  $("files").addEventListener("change", (e) => upload(e.target.files));
+  for (const type of ["dragover", "dragleave", "drop"]) {
+    $("drop").addEventListener(type, (e) => {
+      e.preventDefault();
+      $("drop").classList.toggle("over", type === "dragover");
+      if (type === "drop") upload(e.dataTransfer.files);
+    });
+  }
+  fetch("/api/engine").then((r) => r.json()).then(({ engine }) => {
+    $("engine").textContent = engine === "rules" ? "Offline rules engine" : `AI engine: ${engine.slice(3)}`;
   });
 }
-document.querySelectorAll("[data-sample]").forEach((b) =>
-  b.addEventListener("click", () => run(`/api/samples/${b.dataset.sample}`)));
-fetch("/api/engine").then((r) => r.json()).then(({ engine }) => {
-  $("engine").textContent = engine === "rules" ? "Offline rules engine" : `AI engine: ${engine.slice(3)}`;
-});

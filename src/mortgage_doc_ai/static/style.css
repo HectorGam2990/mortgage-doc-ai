@@ -14,6 +14,7 @@ section, aside { background: var(--card); border: 1px solid var(--line); border-
 #drop { flex: 1 1 340px; display: grid; padding: 14px 18px; border: 2px dashed #9fb0a8; border-radius: 6px; cursor: pointer; }
 #drop:hover, #drop.over, #drop:focus-within { border-color: var(--green); background: #eef4f1; }
 #drop span { color: var(--muted); }
+#demo-note { flex: 1 1 340px; margin: 0; }
 #files { position: absolute; opacity: 0; width: 1px; height: 1px; }
 #samples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 button { font: inherit; color: inherit; cursor: pointer; }

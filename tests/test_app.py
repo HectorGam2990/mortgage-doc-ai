@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from mortgage_doc_ai.app import app
+from mortgage_doc_ai.demo import write_demo
 from mortgage_doc_ai.samples import build_cases
 
 
@@ -34,3 +35,16 @@ def test_rejects_files_that_are_not_pdf(client):
 def test_unknown_case_and_sample(client):
     assert client.get("/api/cases/nope/report.xlsx").status_code == 404
     assert client.post("/api/samples/nope").status_code == 404
+
+
+def test_demo_has_every_file_and_no_upload(tmp_path):
+    write_demo(tmp_path)
+    html = (tmp_path / "index.html").read_text()
+    assert "data-demo" in html
+    assert 'type="file"' not in html
+    assert "/static/" not in html
+    for name, files in build_cases().items():
+        folder = tmp_path / "cases" / name
+        assert (folder / "case.json").exists()
+        assert (folder / "report.xlsx").exists()
+        assert len(list(folder.glob("*.png"))) == len(files)

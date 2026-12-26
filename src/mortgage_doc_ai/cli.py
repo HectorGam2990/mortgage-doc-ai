@@ -4,6 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from .demo import write_demo
 from .engines import ExtractionError, choose_engine
 from .pipeline import process_case, save_case
 from .reader import UnreadableDocument
@@ -19,6 +20,8 @@ def main() -> None:
     process.add_argument("folder", type=Path)
     process.add_argument("--out", type=Path, default=Path("output"))
     process.add_argument("--engine", choices=["auto", "ai", "rules"], default="auto")
+    demo = commands.add_parser("demo", help="write the public demo as plain files")
+    demo.add_argument("--out", type=Path, default=Path("demo"))
     serve = commands.add_parser("serve", help="start the web app on this computer")
     serve.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
@@ -26,6 +29,9 @@ def main() -> None:
     if args.command == "samples":
         write_samples(args.out)
         print(f"Samples written to {args.out}/")
+    elif args.command == "demo":
+        write_demo(args.out)
+        print(f"Demo written to {args.out}/")
     elif args.command == "serve":
         import uvicorn
 
