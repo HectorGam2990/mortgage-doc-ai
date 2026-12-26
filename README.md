@@ -2,6 +2,8 @@
 
 Reads a borrower's PDFs, extracts the data a mortgage team needs, and shows what to review before the file reaches an underwriter.
 
+**[Open the live demo](https://mortgage-doc-ai-nu.vercel.app)**. It shows the same screen with fictional files processed in advance.
+
 ![The review screen: checks on the left, the source line highlighted on the right](docs/screenshot.png)
 
 *Every person, company and document in this repository is fictional.*
@@ -101,10 +103,12 @@ Both return the same schema, so the rest of the code does not know which one ran
 | `review.py` | Income, DTI, LTV and cross-document checks |
 | `pipeline.py` | Runs the steps, organizes files, exports |
 | `app.py` | FastAPI web app |
+| `demo.py` | Writes the public demo to `demo/` |
 
 ```bash
 pytest
 ruff check .
+mortgage-doc-ai demo   # rebuild the public demo
 ```
 
 Built by Héctor Alejandro Salazar Gamboa with AI-assisted development. MIT license.
