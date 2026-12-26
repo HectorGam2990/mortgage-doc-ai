@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mortgage Doc AI</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Mortgage Doc AI</h1>
+  <span id="engine"></span>
+</header>
+
+<main>
+  <section id="intake">
+    <label id="drop" for="files">
+      <strong>Drop a borrower's PDFs here</strong>
+      <span>or choose files. Any order, any file name, scans included.</span>
+      <input id="files" type="file" accept="application/pdf" multiple>
+    </label>
+    <div id="samples">
+      <span>Try a fictional file:</span>
+      <button data-sample="needs-attention">Has problems</button>
+      <button data-sample="clean-file">Clean</button>
+      <button data-sample="incomplete-file">Incomplete</button>
+    </div>
+  </section>
+  <p id="message" role="status" hidden></p>
+
+  <div id="case" hidden>
+    <section id="summary">
+      <div>
+        <h2 id="borrower"></h2>
+        <p id="status"></p>
+      </div>
+      <dl id="metrics"></dl>
+      <a id="download" download>Download Excel</a>
+    </section>
+    <div id="columns">
+      <div id="left">
+        <section>
+          <h3>Checks</h3>
+          <ul id="checks"></ul>
+        </section>
+        <section>
+          <h3>Extracted data</h3>
+          <p class="hint">Select a value to see where it was printed.</p>
+          <div id="documents"></div>
+        </section>
+      </div>
+      <aside id="viewer">
+        <p id="caption"></p>
+        <div id="page"><img id="image" alt=""><div id="mark" hidden></div></div>
+      </aside>
+    </div>
+    <p class="hint">Pre-screening only. A licensed person makes every loan decision.</p>
+  </div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

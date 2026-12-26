@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mortgage-doc-ai"
+version = "0.1.0"
+description = "AI document intake for mortgage teams"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "anthropic>=1.0",
+  "fastapi>=0.110",
+  "openpyxl>=3.1",
+  "pdfplumber>=0.11",
+  "pillow>=10",
+  "pydantic>=2.6",
+  "pytesseract>=0.3.10",
+  "python-multipart>=0.0.9",
+  "reportlab>=4",
+  "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.5"]
+
+[project.scripts]
+mortgage-doc-ai = "mortgage_doc_ai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mortgage_doc_ai = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
